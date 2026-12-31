@@ -20,7 +20,7 @@ cd RestSharp-Automation
 dotnet test
 ```
 
-The first run downloads the packages. You should see **44 tests pass**. The API really has faults, and seven of the tests are there to watch them; [the strategy](docs/TEST-STRATEGY.md#known-issues-in-the-api) lists them.
+The first run downloads the packages. You should see **45 tests pass**. The API really has faults, and seven of the tests are there to watch them; [the strategy](docs/TEST-STRATEGY.md#known-issues-in-the-api) lists them.
 
 For a report you can open in a browser:
 

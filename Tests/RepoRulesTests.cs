@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using RestSharpAutomation.Support;
+using Xunit.Sdk;
 
 namespace RestSharpAutomation.Tests;
 
@@ -27,6 +28,15 @@ public sealed partial class RepoRulesTests
     [InlineData("// a\n// b\n// c\n// d\n// e\n// f\nclass A;", "comment of 6 lines")]
     public void Writing_rules_catch_bad_code(string code, string expected) =>
         Assert.Contains(expected, Assert.Single(CodeRules.Check("Sample.cs", code.Split('\n'))));
+
+    [Fact]
+    public async Task Known_issue_turns_red_when_the_fault_is_gone()
+    {
+        var error = await Assert.ThrowsAnyAsync<XunitException>(
+            () => KnownIssue.ExpectFailureAsync("BOOK-0", () => Task.CompletedTask));
+
+        Assert.Contains("BOOK-0 looks fixed", error.Message);
+    }
 
     [Fact]
     public void Every_risk_has_a_test_and_every_test_has_a_risk()
