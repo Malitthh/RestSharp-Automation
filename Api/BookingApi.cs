@@ -15,27 +15,28 @@ public sealed class BookingApi : IDisposable
         {
             Timeout = TimeSpan.FromSeconds(settings.TimeoutSeconds),
         });
-        _client.AddDefaultHeader("Accept", "application/json");
+        _client.AddDefaultHeader("Accept", "application/json"); // without it this API answers 418
     }
 
     public Task<RestResponse> PingAsync() =>
         _client.ExecuteAsync(new RestRequest("ping"));
 
     public Task<RestResponse<AuthResponse>> LoginAsync(string username, string password) =>
-        _client.ExecuteAsync<AuthResponse>(new RestRequest("auth", Method.Post).AddJsonBody(new { username, password }));
+        _client.ExecuteAsync<AuthResponse>(
+            new RestRequest("auth", Method.Post).AddJsonBody(new { username, password }));
 
+    /// <summary>Takes any object, so a test can also send a body that is wrong on purpose.</summary>
     public Task<RestResponse<CreatedBooking>> CreateAsync(object body) =>
         _client.ExecuteAsync<CreatedBooking>(new RestRequest("booking", Method.Post).AddJsonBody(body));
 
     public Task<RestResponse<Booking>> GetAsync(int id) =>
         _client.ExecuteAsync<Booking>(ForBooking(id, Method.Get));
 
-    public Task<RestResponse<List<BookingId>>> FindByNameAsync(string firstname, string lastname) =>
-        _client.ExecuteAsync<List<BookingId>>(new RestRequest("booking")
-            .AddQueryParameter("firstname", firstname)
-            .AddQueryParameter("lastname", lastname));
+    public Task<RestResponse<List<BookingId>>> SearchAsync(params (string Name, string Value)[] filters) =>
+        _client.ExecuteAsync<List<BookingId>>(filters.Aggregate(
+            new RestRequest("booking"), (request, filter) => request.AddQueryParameter(filter.Name, filter.Value)));
 
-    public Task<RestResponse<Booking>> ReplaceAsync(int id, Booking body, string? token) =>
+    public Task<RestResponse<Booking>> ReplaceAsync(int id, object body, string? token) =>
         _client.ExecuteAsync<Booking>(WithToken(ForBooking(id, Method.Put).AddJsonBody(body), token));
 
     public Task<RestResponse<Booking>> ChangeAsync(int id, object changes, string? token) =>
